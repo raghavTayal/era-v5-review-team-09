@@ -1,0 +1,69 @@
+{
+ "team": "team09-evaluation",
+ "files": [
+  {
+   "file": "v5/eval/metric_v1.py",
+   "lines": 52,
+   "sha256": "f8d009ce7f18b4c1e64f367b6616aecbf3da97eb783fc97fb3b454eac9ff38d3",
+   "rewritten": true,
+   "kind": "module"
+  },
+  {
+   "file": "v5/eval/eval_hooks.py",
+   "lines": 261,
+   "sha256": "fd5e0c01616b550efc5ec54a4219d9eb2a4c8f1d8ca399eacf10fb4f64745cfc",
+   "rewritten": true,
+   "kind": "module"
+  },
+  {
+   "file": "v5/data/corpus_v1.py",
+   "lines": 152,
+   "sha256": "27dd8b33edfc6243c878468eea47b227f3c0f055cec0a4265531073e8120266a",
+   "rewritten": true,
+   "kind": "helper"
+  },
+  {
+   "file": "v5/data/loader.py",
+   "lines": 452,
+   "sha256": "e0a06cdf1d851d7f1799d74765d5ad5ca1c3e7469ecb858aa1562b627177df6e",
+   "rewritten": true,
+   "kind": "helper"
+  },
+  {
+   "file": "v5/__init__.py",
+   "lines": 1,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rewritten": false,
+   "kind": "helper"
+  },
+  {
+   "file": "v5/data/__init__.py",
+   "lines": 1,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rewritten": false,
+   "kind": "helper"
+  },
+  {
+   "file": "v5/eval/__init__.py",
+   "lines": 1,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rewritten": false,
+   "kind": "helper"
+  },
+  {
+   "file": "tests/gates/test_metric_windows.py",
+   "lines": 29,
+   "sha256": "4181fbb25639291bdc9a1da15da42756b3393ae8bfda2d67e15bf29a13c007ac",
+   "rewritten": false,
+   "kind": "test"
+  },
+  {
+   "file": "README.md",
+   "lines": 40,
+   "sha256": "d2abd2f14050f04197b3259652e4cbc008b4c4e8f557b36cb6b06de617984146",
+   "rewritten": false,
+   "kind": "readme"
+  }
+ ],
+ "missing": []
+}
