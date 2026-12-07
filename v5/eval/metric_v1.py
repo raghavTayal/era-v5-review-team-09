@@ -24,7 +24,7 @@ def windows_of(tokens: np.ndarray, start: int, window: int):
         yield seq[a:b], seq[a + 1:b + 1]
 
 
-def metric_v1(score_fn: Callable, manifests: Optional[List[dict]] = None, window: int = 2048, batch: int = 16, max_docs_per_shard: Optional[int] = None,
+def metric_v1(score_fn: Callable, manifests: Optional[List[dict]] = None, *, window: int, batch: int, max_docs_per_shard: Optional[int] = None,
               lanes: Optional[List[str]] = None, start_token: Optional[int] = None, score_final_eos: bool = True) -> dict:
     ms = [m for m in (manifests or C.read_manifests()) if m["split"] == "validation" and (lanes is None or m["capability_lane"] in lanes)]
     bits: Dict[str, float] = {}; byts: Dict[str, int] = {}; ntok: Dict[str, int] = {}; ndoc: Dict[str, int] = {}

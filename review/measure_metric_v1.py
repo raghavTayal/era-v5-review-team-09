@@ -13,7 +13,7 @@ Team 5's evaluate() does (hidden on the valid positions, head in chunks, cross e
 
   PYTHONPATH=. python review/measure_metric_v1.py --lab <era-v5-lab checkout at 85b4f529> --run <folder with checkpoint.pt, manifest.json,
       summary.json> --tokenizer <p1536 tokenizer.json> --shards <corpus-v1 validation shards> --original <metric_v1.py as shipped>
-      --max-docs-per-shard 2 --window 2048 --out review/measure_metric_v1.json
+      --max-docs-per-shard 2 --window 2048 --batch 16 --out review/measure_metric_v1.json
 """
 from __future__ import annotations
 import argparse, importlib.util, json, math, sys, time
@@ -66,13 +66,14 @@ def main():
     ap.add_argument("--lab", type=Path, required=True); ap.add_argument("--run", type=Path, required=True)
     ap.add_argument("--tokenizer", type=Path, required=True); ap.add_argument("--shards", type=Path, required=True)
     ap.add_argument("--original", type=Path, required=True); ap.add_argument("--max-docs-per-shard", type=int, required=True)
-    ap.add_argument("--window", type=int, required=True); ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--window", type=int, required=True); ap.add_argument("--batch", type=int, required=True)
+    ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
     spec = importlib.util.spec_from_file_location("metric_v1_original", a.original)
     ORIG = importlib.util.module_from_spec(spec); spec.loader.exec_module(ORIG)
     score, mh = load_model(a.lab, a.run, a.tokenizer)
     ms = C.read_manifests(str(a.shards))
-    kw = dict(window=a.window, max_docs_per_shard=a.max_docs_per_shard)
+    kw = dict(window=a.window, batch=a.batch, max_docs_per_shard=a.max_docs_per_shard)
     runs = {"A_shipped": lambda: ORIG.metric_v1(score, ms, **kw),
             "B_pr_default_production_rule": lambda: FIXED.metric_v1(score, ms, **kw),
             "C_final_eos_not_scored_eos_start": lambda: FIXED.metric_v1(score, ms, score_final_eos=False, **kw),

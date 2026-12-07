@@ -12,6 +12,7 @@ from v5.data import corpus_v1 as C
 from v5.eval import metric_v1 as M
 
 EOS = 130822
+WINDOW, BATCH = 2048, 16                                       # stage values are passed explicitly (no default in metric_v1)
 DOCS = [[11, 12, 13, EOS], [21, 22, 23, 24, 25, 26, EOS]]          # two documents, 4 and 7 tokens, each ends with EOS
 RAW_BYTES = [9, 17]                                                 # n_raw_bytes of the two documents
 
@@ -38,10 +39,10 @@ def one_nat(inp, tgt, valid):
     return np.where(valid, 1.0, 0.0)
 
 
-def run(tmp_path, **kw):
+def run(tmp_path, window=WINDOW, **kw):
     write_shard(str(tmp_path))
     one_nat.seen = []
-    return M.metric_v1(one_nat, manifests=C.read_manifests(str(tmp_path)), **kw)
+    return M.metric_v1(one_nat, manifests=C.read_manifests(str(tmp_path)), window=window, batch=BATCH, **kw)
 
 
 def test_production_default_scores_every_token_including_the_final_eos(tmp_path):
@@ -79,10 +80,10 @@ def test_start_token_is_the_first_context(tmp_path):
         seen_first.extend(int(r[0]) for r, v in zip(inp, valid) if v[0])
         return np.where(valid, 1.0, 0.0)
     write_shard(str(tmp_path)); ms = C.read_manifests(str(tmp_path))
-    M.metric_v1(first, manifests=ms)                                            # production: EOS as start token (documents are shorter than a window)
+    M.metric_v1(first, manifests=ms, window=WINDOW, batch=BATCH)                                            # production: EOS as start token (documents are shorter than a window)
     assert seen_first == [EOS, EOS]
     seen_first.clear()
-    M.metric_v1(first, manifests=ms, start_token=130725)                        # #971 / Team 5's trainer: BOS
+    M.metric_v1(first, manifests=ms, window=WINDOW, batch=BATCH, start_token=130725)                        # #971 / Team 5's trainer: BOS
     assert seen_first == [130725, 130725]
 
 
@@ -90,7 +91,7 @@ def test_per_pack_and_lane_pack_mean(tmp_path):
     write_shard(str(tmp_path))
     write_shard(str(tmp_path), docs=[[31, 32, EOS]], raw=[5], pack="en-other", sid="en-other-validation-000000")
     one_nat.seen = []
-    r = M.metric_v1(one_nat, manifests=C.read_manifests(str(tmp_path)))
+    r = M.metric_v1(one_nat, manifests=C.read_manifests(str(tmp_path)), window=WINDOW, batch=BATCH)
     assert set(r["per_pack"]) == {"en-test", "en-other"}
     assert all(v["lane"] == "english" for v in r["per_pack"].values())
     assert math.isclose(r["per_pack"]["en-other"]["bpb"], 3 / math.log(2.0) / 5, rel_tol=1e-12)
@@ -101,12 +102,20 @@ def test_per_pack_and_lane_pack_mean(tmp_path):
 def test_eos_only_document(tmp_path):
     write_shard(str(tmp_path), docs=[[EOS], [41, EOS]], raw=[0, 3])
     ms = C.read_manifests(str(tmp_path))
-    one_nat.seen = []; r = M.metric_v1(one_nat, manifests=ms)
+    one_nat.seen = []; r = M.metric_v1(one_nat, manifests=ms, window=WINDOW, batch=BATCH)
     assert one_nat.seen == [EOS, 41, EOS] and r["tokens"]["english"] == 3 and r["docs"]["english"] == 2
-    one_nat.seen = []; r = M.metric_v1(one_nat, manifests=ms, score_final_eos=False)
+    one_nat.seen = []; r = M.metric_v1(one_nat, manifests=ms, window=WINDOW, batch=BATCH, score_final_eos=False)
     assert one_nat.seen == [41] and r["tokens"]["english"] == 1
 
 
 def test_empty_set_is_a_clear_error(tmp_path):
     with pytest.raises(ValueError, match="no validation bytes"):
-        M.metric_v1(one_nat, manifests=[])
+        M.metric_v1(one_nat, manifests=[], window=WINDOW, batch=BATCH)
+
+
+def test_window_and_batch_are_required(tmp_path):
+    write_shard(str(tmp_path)); ms = C.read_manifests(str(tmp_path))
+    with pytest.raises(TypeError, match="window"):
+        M.metric_v1(one_nat, manifests=ms, batch=BATCH)
+    with pytest.raises(TypeError, match="batch"):
+        M.metric_v1(one_nat, manifests=ms, window=WINDOW)
